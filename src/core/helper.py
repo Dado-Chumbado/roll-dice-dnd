@@ -30,17 +30,35 @@ async def clean_dex(value):
     return int(re.sub('[^0-9]', '', value)), negative
 
 
+DISCORD_MESSAGE_LIMIT = 2000
+
+
+def _split_roll_message(message):
+    """Keep roll lines together and split oversized lists between dice."""
+    while len(message) > DISCORD_MESSAGE_LIMIT:
+        newline = message.rfind("\n", 0, DISCORD_MESSAGE_LIMIT + 1)
+        start = newline + 1
+        if message.startswith("> ", start):
+            # Reserve room for the closing bracket, then reopen the quote.
+            comma = message.rfind(", ", start, DISCORD_MESSAGE_LIMIT)
+            if comma != -1:
+                yield message[:comma] + " ]"
+                message = "> [ " + message[comma + 2:]
+                continue
+
+        if newline > 0:
+            yield message[:newline]
+            message = message[newline + 1:]
+        else:
+            # A single long line without a dice separator.
+            yield message[:DISCORD_MESSAGE_LIMIT]
+            message = message[DISCORD_MESSAGE_LIMIT:]
+
+    if message:
+        yield message
+
+
 async def send_message(ctx, message):
-    '''Send a message to the channel respecting the message limit of 2000 characters
-    
-    Args:
-        ctx: Context of the message
-        message: Message to send
-    '''
-
-    if len(message) > 2000:
-
-        for i in range(0, len(message), 2000):
-            await ctx.send(message[i:i+2000])
-    else:
-        await ctx.send(message)
+    """Send a roll to its original Discord destination in order."""
+    for part in _split_roll_message(message):
+        await ctx.send(part)
