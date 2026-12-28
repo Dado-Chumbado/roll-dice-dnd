@@ -58,7 +58,7 @@ def commands_dice(bot, cm):
                         roll_text = await get_roll_text(ctx, roll, dice_data, reroll)
                         # Add context about who rolled
                         message = f"**Secret roll{mode_text} from {ctx.author.display_name} in #{ctx.channel.name}:**\n{roll_text}"
-                        await dm_user.send(message)
+                        await send_message(dm_user, message)
 
                     # Confirm to the player
                     await ctx.send(f"🎲 Roll{mode_text} sent to DM ({dm_info['username']})!", delete_after=5)
@@ -70,12 +70,12 @@ def commands_dice(bot, cm):
                     )
                     # Fallback to sending to player
                     for roll in rolls:
-                        await ctx.author.send(await get_roll_text(ctx, roll, dice_data, reroll))
+                        await send_message(ctx.author, await get_roll_text(ctx, roll, dice_data, reroll))
             else:
                 # No DM set, send to player's own DMs (legacy behavior)
                 for roll in rolls:
                     logger.debug(f"Roll dm{mode_text}: {roll}")
-                    await ctx.author.send(await get_roll_text(ctx, roll, dice_data, reroll))
+                    await send_message(ctx.author, await get_roll_text(ctx, roll, dice_data, reroll))
 
                 await ctx.send(
                     f"ℹ️ No DM set for this channel. Roll{mode_text} sent to your DMs.\n"
@@ -128,7 +128,7 @@ def commands_dice(bot, cm):
             rolls, dice_data, reroll  = await process_input_dice(ctx, dice_data, critical=True)
             for roll in rolls:
                 logger.debug(f"Roll critical damage: {roll}")
-                await ctx.send(await get_roll_text(ctx, roll, dice_data, reroll))
+                await send_message(ctx, await get_roll_text(ctx, roll, dice_data, reroll))
         except ValueError as e:
             logger.warning(f"Invalid dice expression for critical damage: {e}")
             await ctx.send(
@@ -151,7 +151,7 @@ def commands_dice(bot, cm):
             rolls, dice_data, reroll  = await process_input_dice(ctx, dice_data, adv=True)
             for roll in rolls:
                 logger.debug(f"Roll advantage: {roll}")
-                await ctx.send(await get_roll_text(ctx, roll, dice_data, reroll))
+                await send_message(ctx, await get_roll_text(ctx, roll, dice_data, reroll))
         except ValueError as e:
             logger.warning(f"Invalid dice expression for advantage: {e}")
             await ctx.send(
@@ -175,7 +175,7 @@ def commands_dice(bot, cm):
             rolls, dice_data, reroll  = await process_input_dice(ctx, dice_data, adv=True, double_adv=True)
             for roll in rolls:
                 logger.debug(f"Roll double advantage: {roll}")
-                await ctx.send(await get_roll_text(ctx, roll, dice_data, reroll))
+                await send_message(ctx, await get_roll_text(ctx, roll, dice_data, reroll))
         except ValueError as e:
             logger.warning(f"Invalid dice expression for double advantage: {e}")
             await ctx.send(
@@ -198,7 +198,7 @@ def commands_dice(bot, cm):
             rolls, dice_data, reroll  = await process_input_dice(ctx, dice_data, adv=False)
             for roll in rolls:
                 logger.debug(f"Roll disadvantage: {roll}")
-                await ctx.send(await get_roll_text(ctx, roll, dice_data, reroll))
+                await send_message(ctx, await get_roll_text(ctx, roll, dice_data, reroll))
         except ValueError as e:
             logger.warning(f"Invalid dice expression for disadvantage: {e}")
             await ctx.send(
